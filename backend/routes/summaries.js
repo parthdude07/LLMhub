@@ -1,5 +1,7 @@
 'use strict'
 
+const summarize = require('../services/summarize')
+
 module.exports = async function (fastify, opts) {
     fastify.post('/summaries', {
         schema: {
@@ -13,9 +15,8 @@ module.exports = async function (fastify, opts) {
         }
     }, async function (request, reply) {
         const { text } = request.body
-        return {
-            summary: text
-        }
+        const summary = await summarize(text)
+        return { summary }
     })
 }
 
