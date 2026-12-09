@@ -1,10 +1,137 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172c26;
+  background: #f3f6f3;
+  --accent: #17664f;
+  --accent-hover: #11513e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  line-height: 1.6;
 }
 
 main {
   max-width: 48rem;
-  margin: 3rem auto;
+  margin: clamp(1.5rem, 7vw, 5rem) auto;
   padding: 0 1rem;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #dce6e0;
+  border-radius: 1.25rem;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  box-shadow: 0 12px 32px rgb(23 44 38 / 6%);
+}
+
+.panel h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.home-panel {
+  text-align: center;
+  padding-block: clamp(2.5rem, 9vw, 5rem);
+}
+
+.home-panel p {
+  margin: 0.75rem 0 1.5rem;
+  color: #475e54;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:not(:disabled):hover {
+  background: var(--accent-hover);
+}
+
+.button:disabled {
+  background: #e1ebe5;
+  color: #475e54;
+  cursor: not-allowed;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+.summary-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.summary-form label {
+  font-weight: 650;
+}
+
+.summary-form textarea {
+  width: 100%;
+  padding: 0.85rem;
+  resize: vertical;
+  border: 1px solid #8da399;
+  border-radius: 0.65rem;
+  background: #fcfdfc;
+  color: inherit;
+  font: inherit;
+}
+
+.summary-form .button {
+  justify-self: start;
+}
+
+:is(.button, .back-link, .summary-form textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.summary-result,
+.summary-error {
+  margin: 1.5rem 0 0;
+  padding: 1rem;
+  border-radius: 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+.summary-result {
+  background: #edf6f0;
+}
+
+.summary-result h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+.summary-result p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.summary-error {
+  background: #fff0ee;
+  color: #842f24;
 }

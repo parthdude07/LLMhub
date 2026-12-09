@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
-import { useState } from 'react';
-
+import { useState } from 'react'
 
 export default function SummariesPage() {
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -45,9 +44,10 @@ export default function SummariesPage() {
         }
     }
     return (
-        <>
-            <h1>Summarize anyting , accurate and fast </h1>
-            <form onSubmit={handleSubmit}>
+        <section className="panel">
+            <Link className="back-link" to="/">Back to home</Link>
+            <h1>Summarize text</h1>
+            <form className="summary-form" onSubmit={handleSubmit}>
                 <label htmlFor="summary-text">Text to summarize</label>
                 <textarea
                     id="summary-text"
@@ -56,12 +56,19 @@ export default function SummariesPage() {
                     rows={8}
                     required
                 />
-                <button type="submit" disabled={isSubmitting || !text.trim()}>
+                <button className="button" type="submit" disabled={isSubmitting || !text.trim()}>
                     {isSubmitting ? 'Summarizing…' : 'Summarize'}
                 </button>
             </form>
-            {summary && <p>{summary}</p>}
-            {error && <p role="alert">{error}</p>}
-        </>
+            <div aria-live="polite">
+                {summary && (
+                    <section className="summary-result">
+                        <h2>Summary</h2>
+                        <p>{summary}</p>
+                    </section>
+                )}
+            </div>
+            {error && <p className="summary-error" role="alert">{error}</p>}
+        </section>
     )
 }
