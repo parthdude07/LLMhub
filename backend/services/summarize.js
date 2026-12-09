@@ -17,6 +17,12 @@ module.exports = async function summarize(text) {
         })
     })
 
+    if (response.status === 429) {
+        const error = new Error('The model provider rate-limited the request')
+        error.code = 'LLM_RATE_LIMITED'
+        throw error
+    }
+
     if (!response.ok) {
         throw new Error(`Model request failed with HTTP ${response.status}`)
     }

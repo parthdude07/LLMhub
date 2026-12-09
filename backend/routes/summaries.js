@@ -15,17 +15,16 @@ module.exports = async function (fastify, opts) {
         }
     }, async function (request, reply) {
         const { text } = request.body
-
         try {
             const summary = await summarize(text)
             return { summary }
         } catch (error) {
             if (error.name === 'TimeoutError') {
-                return reply.code(504).send({ error: 'The model provider timed out' })
+                return reply.status(504).send({ error: 'Timeout', message: 'Summarization timed out' })
             }
-
             throw error
         }
+
     })
 }
 
