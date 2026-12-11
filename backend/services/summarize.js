@@ -3,7 +3,7 @@ module.exports = async function summarize(text) {
 
     const response = await fetch(`${LLM_BASE_URL}/chat/completions`, {
         method: 'POST',
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.timeout(45_000),
         headers: {
             Authorization: `Bearer ${LLM_API_KEY}`,
             'Content-Type': 'application/json'
