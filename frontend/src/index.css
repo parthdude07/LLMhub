@@ -48,6 +48,13 @@ main {
   color: #475e54;
 }
 
+.tool-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
 .button {
   display: inline-block;
   padding: 0.65rem 1.15rem;
@@ -79,13 +86,15 @@ main {
   text-underline-offset: 0.2em;
 }
 
-.summary-form {
+.summary-form,
+.transcription-form {
   display: grid;
   gap: 0.75rem;
   margin-top: 1.5rem;
 }
 
-.summary-form label {
+.summary-form label,
+.transcription-form label {
   font-weight: 650;
 }
 
@@ -100,11 +109,26 @@ main {
   font: inherit;
 }
 
-.summary-form .button {
+.transcription-form input {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #8da399;
+  border-radius: 0.65rem;
+  background: #fcfdfc;
+  color: inherit;
+  font: inherit;
+}
+
+.transcription-form small {
+  color: #475e54;
+}
+
+.summary-form .button,
+.transcription-form .button {
   justify-self: start;
 }
 
-:is(.button, .back-link, .summary-form textarea):focus-visible {
+:is(.button, .back-link, .summary-form textarea, .transcription-form input):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }

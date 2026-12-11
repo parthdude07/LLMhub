@@ -4,8 +4,11 @@ export default function HomePage() {
     return (
         <section className="panel home-panel">
             <h1>LLM Hub</h1>
-            <p>Turn a long passage into a short summary.</p>
-            <Link className="button" to="/summaries">Open Summarizer</Link>
+            <p>Summarize text or turn a recording into a transcript.</p>
+            <nav className="tool-links" aria-label="Tools">
+                <Link className="button" to="/summaries">Open Summarizer</Link>
+                <Link className="button" to="/transcriptions">Transcribe Audio</Link>
+            </nav>
         </section>
     )
 }
