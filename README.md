@@ -16,3 +16,6 @@ frontend with `npm run dev` from `frontend/`. You can also call the API directly
 ```bash
 curl -i http://localhost:3000/transcriptions -F 'audio=@recording.wav'
 ```
+docker compose up --build -d
+docker compose ps
+docker compose logs -f frontend backend ollama

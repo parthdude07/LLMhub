@@ -1,0 +1,28 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+    environment:
+      LLM_BASE_URL: http://ollama:11434/v1
+      LLM_MODEL: "lfm3:1.7b"
+      LLM_API_KEY: ollama
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama-data:/root/.ollama
+
+volumes:
+  ollama-data:
+    external: true
+    name: llmhub-ollama-data
