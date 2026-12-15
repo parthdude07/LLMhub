@@ -1,0 +1,88 @@
+LLM Hub summarization benchmark
+Docker Compose baseline, 15 December 2026 (Asia/Kolkata)
+
+Test setup
+----------
+Endpoint    http://127.0.0.1:8080/api/summaries
+Request     Nginx -> Fastify -> Ollama, with one container for each service
+Execution   Synchronous HTTP with a 45-second backend deadline
+Model       lfm3:1.7b (b36a103fe2f8), served by Ollama 0.40.22 on CPU
+Context     4,096 tokens as reported by Ollama
+Host        Intel Core i5-13500H, 16 logical CPUs, 15,654 MiB RAM
+Limits      No explicit container CPU or memory limits
+Generator   k6 2.4.0 on the same machine, with a 70-second HTTP timeout
+Commit      a65c44081f9c78c3e61344cf5cf5f0984f39da3a
+Workload    Three synthetic short texts and two synthetic long texts
+
+Performance results
+-------------------
+Case                           Completed   HTTP 504   Dropped   Success/s   p50 s   p95 s   p99 s
+Cold smoke, short text               1/1          0         0      0.0615   16.25      --      --
+Warm smoke, short text               1/1          0         0      0.0671   14.91      --      --
+Warm short text, 1 user              6/6          0         0      0.0946   10.59   12.27   12.45
+Warm short text, 2 users             7/7          0         0      0.0924   20.59   24.42   24.74
+Warm short text, 4 users             5/9          4         0      0.0498   36.37   42.73   43.02
+Warm long text, 1 user               1/2          1         0      0.0124   35.67      --      --
+Fixed arrival, 1 per 20 s            3/3          0         0      0.0500   10.11   15.00   15.43
+Brief spike, up to 3 per 20 s        4/4          0         0      0.0713   15.83   18.39   18.44
+Five-minute soak, 1 per 20 s       15/15          0         0      0.0500    9.74   17.15   17.94
+
+The nine performance runs completed 43 of 48 submitted requests. The five
+failures were all HTTP 504. No run recorded a rate limit or a dropped iteration.
+
+The concurrency and fixed-arrival profiles scheduled traffic for 60 seconds.
+Measured wall time includes the completion of in-flight requests. The spike
+profile ramped from 0.05 to 0.15 requests per second and back. The soak ran for
+300 seconds. Success/s uses actual wall time. Latency includes the full HTTP
+request and covers successful summaries only. Each smoke result represents one
+request, and the percentile estimates are exploratory given the sample sizes.
+
+Resource observations
+---------------------
+Ollama's sampled peak CPU was about 404% to 405% in the monitored runs. Docker
+reports CPU usage across cores, so 400% is roughly four logical CPUs' worth of
+CPU time. In the soak, Ollama memory had a median of 1,698.8 MiB over the first
+five samples and 1,812.5 MiB over the last five. Its observed peak was 1,813.5
+MiB. Fastify and Nginx peaked at 42.6 MiB and 14.45 MiB during that run. This
+five-minute observation is too short to establish long-term memory behavior.
+
+Quality review
+--------------
+Five additional requests returned HTTP 200 and preserved their target facts.
+
+1. Docker and volumes, 8.49 s. Preserved container packaging and persistence.
+2. Clinic appointments, 11.52 s. Preserved the two clinics, six-week trial, and
+   unchanged Saturday hours.
+3. Rollout pause, 9.40 s. Preserved the latency trigger, rollback, and inquiry.
+4. Library hours, 31.83 s. Preserved the branches, dates, schedule, and unchanged
+   weekends. The second sentence repeated some details.
+5. Water maintenance, 32.27 s. Preserved timing, affected blocks, and the rain
+   contingency. The tap advice lost its affected-block and cloudy-water qualifiers.
+
+Failure and recovery
+--------------------
+Ollama was stopped while a summary request was in flight. That request returned
+HTTP 500 after 2.11 seconds. A request sent while Ollama was down returned HTTP
+500 in 7 ms. The first probe after restart also returned HTTP 500. The next probe
+returned HTTP 200, about 19.16 seconds after restart was initiated, including
+model loading and generation. The interrupted request was never replayed. All
+three Compose services were running at the end of the test.
+
+What to compare in later runs
+-----------------------------
+One and two concurrent users delivered roughly 5.5 to 5.7 summaries per minute.
+The two-user test doubled observed p95 without increasing completion throughput.
+At four users, throughput fell to roughly three summaries per minute and four of
+nine requests timed out. The long-text test also hit the deadline at one user.
+
+Repeat the same workloads and settings after changing the architecture. For the
+queue, record acceptance latency, queue wait, and full completion time. During a
+worker restart test, track whether the accepted job eventually finishes and
+whether it produces one stored result. For autoscaling, replay the same arrival
+pattern and record readiness time, queue drain time, completion rate, and latency.
+Queue and autoscaling measurements are pending implementation.
+
+Files to keep with this report
+------------------------------
+summarization-results.csv                  All 11 structured run records
+summarize.k6.js                            Test workload and k6 profiles
