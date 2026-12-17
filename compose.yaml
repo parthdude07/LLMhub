@@ -14,15 +14,36 @@ services:
       LLM_BASE_URL: http://ollama:11434/v1
       LLM_MODEL: "lfm3:1.7b"
       LLM_API_KEY: ollama
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-llmhub}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-llmhub-local}
     depends_on:
-      - ollama
+      ollama:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
 
   ollama:
     image: ollama/ollama
     volumes:
       - ollama-data:/root/.ollama
 
+  rabbitmq:
+    image: rabbitmq:4.3
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-llmhub}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-llmhub-local}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
 volumes:
+  rabbitmq-data:
   ollama-data:
     external: true
     name: llmhub-ollama-data
